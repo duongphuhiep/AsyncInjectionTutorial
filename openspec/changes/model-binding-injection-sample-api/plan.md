@@ -25,7 +25,6 @@
 
 ## Open Questions
 <!-- Open points, as "- OQ<n>: <question>". Apply and the tasks preview keep only a point that they cannot decide and cannot find the answer to. Keep a question that the user said to keep open, and end it with "(kept open by the user)". When a question gets an answer, remove it: an answer of the user goes to another section of the plan. An answer that the agent found goes to another section, or only to the summary when the answer is obvious or is a choice that the decision rule does not record. -->
-- OQ6: What are the route templates, the header name, and the JSON path of the nested `partnerName`? (left to the agent by the user)
 
 ## Facts
 <!-- Non-obvious facts found during exploration, grilling, the tasks preview, or apply, as "- F<n>: <fact>", with the source and a source emoji: 👤 the user, 📖 documentation, 🎫 a ticket, 📊 an external report, 🌐 online research or a community, 🔬 a test run or a probe, 🔍 a long analysis of the code. A non-obvious fact needs an answer of the user, a run or a test result, research of remote sources (documentation on the internet, another repo, logs, a remote database), a long analysis of the code, or other work that is worth an agent to find it. A run alone is not enough: if a reader can see the result in the code or in the file list, the fact is obvious. A fact that the user gave (👤) is always non-obvious. Do not record a guess. Do not record an obvious fact or a well-known fact: write such a fact in the "because" part of the 🤖 decision that it justifies. Do not record numbers or statistics that soon go out of date. A number as a reference or an example is OK. -->
@@ -54,3 +53,33 @@ Chose to add `SampleApi.ModelBindingInjection/README.md`, and a link to the new 
 
 ### Decision D7: Add a `test.http` file
 Chose to add a `test.http` file with one request for each endpoint. Reason not checked.
+
+### Decision D8: Route endpoint 🤖
+Chose `GET /route/payment/{partnerName}/{paymentId}`, with a request DTO that binds both values with `[FromRoute]`. Reason not checked.
+
+### Decision D9: Header endpoint 🤖
+Chose `GET /header/payment/{paymentId}`, with the `partnerName` in the `X-Partner-Name` header. Reason not checked.
+
+### Decision D10: Nested-body endpoint 🤖
+Chose `POST /body/payments`, with the `partnerName` at the JSON path `$.batch.items[*].issuer.partner.name`. Each item also has a `paymentId`. The endpoint returns the array of derived payments, because each item asks for one payment, and a list gives the collection case of C7.
+
+### Decision D11: Two 400 messages for a missing or an ambiguous name 🤖
+Chose a 400 response with the text `partnerName is missing` for the `Missing` case, and `partnerName is ambiguous` for the `Ambiguous` case, because the union type of D16 tells the two cases apart. Rejected one message for both cases because the union type removes the reason for one message.
+
+### Decision D12: An unknown partner name gives 500 🤖
+Chose to keep the behavior of `SampleApi.AsyncInjection` for an unknown `partnerName`: `PartnerContextService` throws `KeyNotFoundException`, and the API returns 500. Rejected a 404 mapping because no other sample has the mapping, and the Goal does not ask for the mapping.
+
+### Decision D13: Integration tests with `WebApplicationFactory`
+Chose `WebApplicationFactory<Program>` from `Microsoft.AspNetCore.Mvc.Testing` 11.0.0, and the xUnit v3 packages of `SmallExamples`: `xunit.v3.mtp-off` 4.0.3 and `xunit.runner.visualstudio` 4.0.1. The tests send real HTTP requests through model binding and the action filter. Rejected unit tests of the filter alone because they do not run model binding. Reason not checked.
+
+### Decision D14: Target `net11.0`
+Chose `net11.0` for both new projects, as the other projects of the solution after the change `upgrade-codebase-to-dotnet-11`. The tests run with a plain `dotnet test`. Reason not checked.
+
+### Decision D15: Endpoint routing with `AddControllers` 🤖
+Chose `AddControllers(o => o.Filters.Add<PartnerNameFilter>())` and `MapControllers()`. Rejected `AddMvc(EnableEndpointRouting = false)` and `UseMvc()` of the other samples. Reason not checked.
+
+### Decision D16: A C# 15 union type for the partner name result
+Chose `IPartnerRequest.PartnerName` of the type `union PartnerNameResult(Found, Missing, Ambiguous)`, and a `PartnerNameFilter` that switches over the 3 cases. Reason not checked.
+
+### Decision D17: Built-in OpenAPI with Scalar
+Chose `Microsoft.AspNetCore.OpenApi` 11.0.0 with `AddOpenApi()` and `MapOpenApi()`, `Scalar.AspNetCore` 3.3.0 with `MapScalarApiReference()` in Development, `launchUrl` `scalar`, and `[ApiExplorerSettings(IgnoreApi = false)]` on each controller, as in the other samples. Rejected Swashbuckle. Reason not checked.

@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace SampleApi.ManualInjection.Controller;
 
+// The built-in OpenAPI document lists a POCO controller only with this attribute.
+[ApiExplorerSettings(IgnoreApi = false)]
 public class PaymentController(IPaymentRepositoryFactory _partnerRepositoryFactory)
 {
     [HttpGet("/payment/{partnerName}/{paymentId}")]

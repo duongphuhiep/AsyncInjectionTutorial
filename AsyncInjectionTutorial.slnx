@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Common/Common.csproj" />
+  <Project Path="SampleApi.AsyncInjection/SampleApi.AsyncInjection.csproj" />
+  <Project Path="SampleApi.ManualInjection/SampleApi.ManualInjection.csproj" />
+  <Project Path="SmallExamples/SmallExamples.csproj" />
+</Solution>
