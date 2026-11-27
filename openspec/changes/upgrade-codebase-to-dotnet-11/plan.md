@@ -22,6 +22,11 @@
 - F2: 📖 .NET 11.0.0 (STS) was released on 2026-11-10, with support until 2028-11-14. Support for .NET 8 ended on 2026-11-10. Source: https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/releases-index.json.
 - F3: 🔍 Before this change, the 4 projects of `AsyncInjectionTutorial.sln` target `net8.0`, and the committed `global.json` pins the SDK 8.0.303. Source: the `csproj` files, and `git show HEAD:global.json`.
 - F4: 👤 This tutorial is an experimental playground to discover new things. Source: the user.
+- F5: 🔬 A copy of the repo with each `net8.0` changed to `net11.0`, and `Microsoft.AspNetCore.OpenApi` 11.0.0, builds with 0 warnings and 0 errors, and the 2 `SmallExamples` tests pass. The first parallel `dotnet build` failed once with `MSB4018 ... Common.deps.json because it is being used by another process`. The next parallel build and a `-m:1` build passed. Source: trial builds in a temporary copy.
+- F6: 🔬 With `AddOpenApi()` and `MapOpenApi()`, `/openapi/v1.json` of `SampleApi.AsyncInjection` has no paths. The cause is the controller: a POCO class with no `[ApiController]` and no `[ApiExplorerSettings]`. The result is the same with legacy `UseMvc()` and with `MapControllers()`. With `[ApiExplorerSettings(IgnoreApi = false)]` or `[ApiController]` on the controller, the document lists `/payment/{partnerName}/{paymentId}`, also with `UseMvc()`. Source: `dotnet run` of the temporary copy, and `curl /openapi/v1.json`.
+- F7: 🌐 Latest stable NuGet versions on 2026-11-27: `xunit.v3` 4.0.3, `xunit.runner.visualstudio` 4.0.1, `Microsoft.NET.Test.Sdk` 18.12.0, `coverlet.collector` 10.1.1, `Microsoft.AspNetCore.OpenApi` 11.0.0, `Microsoft.Extensions.DependencyInjection` 11.0.0, `Microsoft.AspNetCore.Mvc.Testing` 11.0.0, `Scalar.AspNetCore` 3.3.0. Source: `https://api.nuget.org/v3-flatcontainer/<id>/index.json`.
+- F8: 📖 `Microsoft.AspNetCore.OpenApi` is the first-party package for OpenAPI documents, and ships no UI. The .NET 11 docs show two UIs: Swagger UI through `Swashbuckle.AspNetCore.SwaggerUi`, and Scalar through `Scalar.AspNetCore` with `MapScalarApiReference()` and `launchUrl` `scalar`. The docs recommend neither UI. Source: https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-11.0 and https://learn.microsoft.com/aspnet/core/fundamentals/openapi/using-openapi-documents?view=aspnetcore-11.0.
+- F9: 📖 C# 15 is the default language version for `net11.0`. Its features: collection expression arguments `[with(...), ...]`, union types (`union`), closed hierarchies (`closed`), extension indexers, labeled `break` and `continue`, non-virtual static interface members on older runtimes, and memory safety (preview only). Source: https://learn.microsoft.com/dotnet/csharp/whats-new/csharp-15.
 
 ## Decisions
 <!-- Keep only the current decisions, not a history. When you add a decision, check the others. Remove each 🤖 decision that a new decision supersedes. If a new instruction of the user supersedes a decision with no 🤖, remove the old decision. Update each 🤖 decision that a new decision makes stale. Change a decision with no 🤖 only on an answer or an instruction of the user, or to move a choice that you added into its own 🤖 decision. Then remove each fact that justifies no current decision or constraint, except a non-obvious fact. -->
@@ -40,3 +45,18 @@ Chose to bump the test projects to the latest xUnit v3 release, on the condition
 
 ### Decision D5: Adopt the new .NET 11 and C# features
 Chose to adopt the new .NET 11 and C# features in the code, not only to retarget the projects, because the tutorial is an experimental playground (F4).
+
+### Decision D6: Scalar as the OpenAPI UI 🤖
+Chose `Scalar.AspNetCore` with `MapScalarApiReference()` in Development, and `launchUrl` `scalar` in `launchSettings.json`, because D3 removes Swashbuckle, and Scalar is the other UI that the .NET 11 docs show (F8). Rejected `Swashbuckle.AspNetCore.SwaggerUi` because the package is part of Swashbuckle. Rejected no UI because the samples open a browser UI before this change.
+
+### Decision D7: Make the POCO controllers visible to the API explorer 🤖
+Chose `[ApiExplorerSettings(IgnoreApi = false)]` on each controller, because the built-in OpenAPI document lists no path without the attribute, and the attribute changes no request behavior (F6). Rejected `[ApiController]` because it adds automatic 400 responses and binding-source inference, and the inference can change how a complex parameter binds. Reason not checked for the inference claim.
+
+### Decision D8: Keep the legacy `UseMvc()` routing in the 2 existing samples 🤖
+Chose to keep `AddMvc(opt => opt.EnableEndpointRouting = false)` and `UseMvc()`, because the OpenAPI document works with legacy routing (F6), and the Goal does not need a routing change. Rejected `AddControllers()` and `MapControllers()`.
+
+### Decision D9: The C# 15 features to adopt
+Chose a union type `PartnerNameResult(Found, Missing, Ambiguous)` in the `PartnerNameFilter` of `SampleApi.ModelBindingInjection`, and a new `SmallExamples` test file that demonstrates each other C# 15 feature. Reason not checked.
+
+### Decision D10: Apply this change before `model-binding-injection-sample-api`
+Chose to apply this change first for the 4 existing projects. Then change D13 and D14 of `model-binding-injection-sample-api` to `net11.0`, `Microsoft.AspNetCore.Mvc.Testing` 11.0.0, and xUnit v3, and apply that change. Rejected to apply `model-binding-injection-sample-api` first on `net8.0`. Reason not checked.
