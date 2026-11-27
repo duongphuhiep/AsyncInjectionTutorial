@@ -14,15 +14,13 @@ public class RegisteringRuntimeAsyncObjectDemo
         IServiceProvider serviceProvider = services.BuildServiceProvider(true);
 
         //typical case: sampleService should be able to access to the injected "runtimeExecutionContext"
-        using (var scopedService = serviceProvider.CreateScope())
-        {
-            var sampleService = scopedService.ServiceProvider.GetRequiredService<ISampleAsyncService>();
-            var executionContextInjector = scopedService.ServiceProvider.GetRequiredService<IExecutionContextAsyncInjector>();
+        using var scopedService = serviceProvider.CreateScope();
+        var sampleService = scopedService.ServiceProvider.GetRequiredService<ISampleAsyncService>();
+        var executionContextInjector = scopedService.ServiceProvider.GetRequiredService<IExecutionContextAsyncInjector>();
 
-            var runtimeExecutionContextId = Guid.NewGuid();
-            executionContextInjector.Inject(runtimeExecutionContextId);
-            var executionContextUsedBySampleService = await sampleService.ExecutionContextTask;
-            Assert.Equal(runtimeExecutionContextId, executionContextUsedBySampleService?.Id);
-        }
+        var runtimeExecutionContextId = Guid.NewGuid();
+        executionContextInjector.Inject(runtimeExecutionContextId);
+        var executionContextUsedBySampleService = await sampleService.ExecutionContextTask;
+        Assert.Equal(runtimeExecutionContextId, executionContextUsedBySampleService?.Id);
     }
 }
