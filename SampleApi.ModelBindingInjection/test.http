@@ -1,0 +1,28 @@
+@ApiUrl = https://localhost:7077
+
+### partnerName in the route
+GET {{ApiUrl}}/route/payment/helloexo/1
+Accept: application/json
+
+### partnerName in a header
+GET {{ApiUrl}}/header/payment/1
+Accept: application/json
+X-Partner-Name: yesncf
+
+### partnerName nested deep in the JSON body
+POST {{ApiUrl}}/body/payments
+Content-Type: application/json
+
+{ "batch": { "items": [
+    { "paymentId": 1, "issuer": { "partner": { "name": "helloexo" } } },
+    { "paymentId": 2, "issuer": { "partner": { "name": "helloexo" } } }
+] } }
+
+### 400: the items carry different partner names
+POST {{ApiUrl}}/body/payments
+Content-Type: application/json
+
+{ "batch": { "items": [
+    { "paymentId": 1, "issuer": { "partner": { "name": "helloexo" } } },
+    { "paymentId": 2, "issuer": { "partner": { "name": "yesncf" } } }
+] } }

@@ -67,6 +67,9 @@ Chose `POST /body/payments`, with the `partnerName` at the JSON path `$.batch.it
 
 ### Decision D11: Two 400 messages for a missing or an ambiguous name 🤖
 Chose a 400 response with the text `partnerName is missing` for the `Missing` case, and `partnerName is ambiguous` for the `Ambiguous` case, because the union type of D16 tells the two cases apart. Rejected one message for both cases because the union type removes the reason for one message.
+The cases come from these conditions:
+- `Missing`: the route or header value is empty or absent. For the body: `batch` or `items` is absent, `items` is empty, or no item has a name.
+- `Ambiguous`: the items of the body carry 2 or more different values. A mix of one name and items with no name is also `Ambiguous`, because the absent name counts as one more value.
 
 ### Decision D12: An unknown partner name gives 500 🤖
 Chose to keep the behavior of `SampleApi.AsyncInjection` for an unknown `partnerName`: `PartnerContextService` throws `KeyNotFoundException`, and the API returns 500. Rejected a 404 mapping because no other sample has the mapping, and the Goal does not ask for the mapping.
@@ -97,3 +100,6 @@ Chose a public property `RawPartnerName` that binds the raw value: `[FromRoute(N
 
 ### Decision D21: Launch ports of the new sample 🤖
 Chose `https://localhost:7077` and `http://localhost:5053` for the new sample, because the other samples use 7075, 7076, 5051, and 5052 in their `launchSettings.json`. `test.http` uses the `https` port.
+
+### Decision D22: Two partner-scoped arguments in one action give 500 🤖
+Chose `SingleOrDefault()` in `PartnerNameFilter` to find the `IPartnerRequest` argument. An action with 2 or more `IPartnerRequest` arguments throws `InvalidOperationException`, and the API returns 500, because such an action is a programming error, and no endpoint of the sample has one. Rejected a pick of the first argument because a silent pick can hide the error.

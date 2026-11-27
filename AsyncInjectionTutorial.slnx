@@ -2,5 +2,7 @@
   <Project Path="Common/Common.csproj" />
   <Project Path="SampleApi.AsyncInjection/SampleApi.AsyncInjection.csproj" />
   <Project Path="SampleApi.ManualInjection/SampleApi.ManualInjection.csproj" />
+  <Project Path="SampleApi.ModelBindingInjection.Tests/SampleApi.ModelBindingInjection.Tests.csproj" />
+  <Project Path="SampleApi.ModelBindingInjection/SampleApi.ModelBindingInjection.csproj" />
   <Project Path="SmallExamples/SmallExamples.csproj" />
 </Solution>

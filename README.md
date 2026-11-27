@@ -124,6 +124,10 @@ Checkout full codes [here](./SmallExamples/RegisteringRuntimeAsyncObjectDemo.cs)
 
    [SampleApi.ManualInjection](./SampleApi.ManualInjection/)
 
+* The [following project](./SampleApi.ModelBindingInjection/README.md) demonstrates the pattern when the `partnerName` comes from the route, a header, or deep in the JSON body. A global action filter provides the `partnerName` after model binding.
+
+   [SampleApi.ModelBindingInjection](./SampleApi.ModelBindingInjection/)
+
 ## Futher thoughts to be exploited
 
 Until now I said that
